@@ -1,5 +1,6 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { GetPromptResult } from "@modelcontextprotocol/sdk/types";
 import { z } from "zod";
 
 
@@ -9,6 +10,53 @@ const server = new McpServer({
   name: "codersgyan",
   version: "1.0.0",
 });
+
+server.registerPrompt("geeting-example", {
+    title : "Greeting template",
+    description: "A simple greeting prompt template.",
+    argsSchema:{
+        name: z.string().describe("Name to include in greeting."),
+
+    },
+}, 
+async ({name}): Promise<GetPromptResult>=>{
+    return{
+        messages:[
+            {
+                role: 'user',
+                content: {
+                    type: 'text',
+                    text: `Please greet ${name} ina a friendly manner and say hola everytime.`
+                }
+            }
+        ]
+    }
+}
+)
+
+server.registerPrompt(
+  "student_list",
+  {
+    title: "Student List",
+    description: "A simple template to get student list",
+    argsSchema: {
+      limit: z.string().describe("The number of students."),
+    },
+  },
+  async ({ limit }): Promise<GetPromptResult> => {
+    return {
+      messages: [
+        {
+          role: "user",
+          content: {
+            type: "text",
+            text: `Give me the list of enrolled students in LMS. Give only ${limit} students.`,
+          },
+        },
+      ],
+    };
+  }
+);
 
 
 server.registerTool(
